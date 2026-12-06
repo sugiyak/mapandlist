@@ -1,0 +1,63 @@
+body { margin: 0; }
+
+.map { position: fixed; inset: 0; z-index: 0; }
+
+/* ---------- panel over the map ---------- */
+.panel {
+  position: fixed;
+  top: 24px;
+  bottom: 24px;
+  left: 24px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(520px, 45vw);
+  pointer-events: none; /* the map stays usable around the boxes */
+}
+.panel > * { pointer-events: auto; }
+
+.search-box { border-radius: 15px; overflow: hidden; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); }
+.search-box .form-control, .search-box .btn { border: 0; min-height: 46px; }
+.search-box .btn-light { background: #fff; }
+.search-box .form-control:focus { box-shadow: inset 0 0 0 2px #86b7fe; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.examples .btn { border-radius: 15px; padding: 6px 14px; box-shadow: 0 2px 6px rgb(0 0 0 / 25%); }
+
+.panel .alert { margin: 0; }
+
+.modes { border-radius: 15px; overflow: hidden; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); flex-shrink: 0; }
+
+.panel .progress { flex-shrink: 0; height: 22px; border-radius: 15px; font-size: 13px; }
+
+.results {
+  min-height: 0;
+  overflow: auto;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  font-size: 15px;
+}
+.results thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.results tbody tr { cursor: pointer; }
+.results small { display: block; color: #5c636a; }
+.place-name { padding: 0; border: 0; background: none; color: inherit; font-weight: 600; text-align: left; }
+
+.download { flex-shrink: 0; align-self: flex-start; border-radius: 15px; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); }
+
+/* ---------- map pins ---------- */
+.pin svg { width: 32px; height: 44px; fill: #d93025; stroke: #8c1d13; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 35%)); }
+.pin span { position: absolute; inset: 6px 0 auto; color: #fff; font: 600 14px/20px system-ui, sans-serif; text-align: center; }
+.pin-origin svg { fill: #0d6efd; stroke: #08429a; }
+.pin-selected svg { fill: #198754; stroke: #0c4128; }
+
+/* ---------- small screens: map on top, list below ---------- */
+@media (max-width: 800px) {
+  .map { position: sticky; top: 0; height: 42vh; height: 42dvh; }
+  .panel { position: relative; inset: auto; width: auto; padding: 12px; background: #eef1f4; min-height: 58vh; }
+  .results { overflow-x: auto; overflow-y: visible; font-size: 14px; }
+  .results thead th { position: static; }
+  .results td, .results th { padding: 8px 6px; }
+  .download { align-self: stretch; }
+}

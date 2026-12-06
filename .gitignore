@@ -56,3 +56,4 @@ pids
 
 # Claude Code documentation
 CLAUDE.md
+/dist

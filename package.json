@@ -1,51 +1,25 @@
 {
   "name": "mapandlist",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "dependencies": {
-    "@react-google-maps/api": "^2.17.1",
-    "@testing-library/jest-dom": "^5.16.5",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "axios": "^1.11.0",
-    "bootstrap": "^5.3.0-alpha1",
-    "eslint": "^8.34.0",
-    "google-maps": "^4.3.3",
-    "react": "^18.2.0",
-    "react-bootstrap": "^2.7.0",
-    "react-bootstrap-icons": "^1.10.2",
-    "react-cookie-consent": "^10.0.2",
-    "react-csv": "^2.2.2",
-    "react-dom": "^18.2.0",
-    "react-ga": "^3.3.1",
-    "react-scripts": "^5.0.1",
-    "use-places-autocomplete": "^4.0.0",
-    "web-vitals": "^2.1.4"
-  },
+  "type": "module",
   "scripts": {
-    "dev": "react-scripts start",
-    "start": "serve -s build",
-    "build": "react-scripts build",
-    "test": "react-scripts test --env=jsdom",
-    "eject": "react-scripts eject",
-    "heroku-postbuild": "npm run build"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+  "dependencies": {
+    "bootstrap": "^5.3.9",
+    "leaflet": "^1.9.4",
+    "react": "^19.3.1",
+    "react-bootstrap": "^2.10.10",
+    "react-bootstrap-icons": "^1.11.6",
+    "react-dom": "^19.3.1",
+    "react-leaflet": "^5.0.0"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
   }
 }
