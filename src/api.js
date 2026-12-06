@@ -1,10 +1,12 @@
 // Free OpenStreetMap services. None of them needs an API key.
 //   Photon (komoot):  finds places by name or kind
+//   Nominatim (OSMF): genre, opening hours and other details of those places
 //   OSRM (FOSSGIS):   travel times and routes
 import { tagsFor } from './categories.js';
 import { boxAround, toPlaces } from './places.js';
 
 const PHOTON = 'https://photon.komoot.io';
+const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const OSRM = 'https://routing.openstreetmap.de';
 const SEARCH_KM = 10;
 
@@ -44,6 +46,15 @@ export async function findPlaces(query, origin, signal) {
   }
   const { features } = await getJson(`${PHOTON}/${tags ? 'reverse' : 'api/'}?${params}`, signal);
   return toPlaces(features, origin);
+}
+
+// One request for every place at once. Returns { place id: its OpenStreetMap tags }.
+// Nominatim allows one request a second for the whole site, so call this once per search, never while typing:
+// https://operations.osmfoundation.org/policies/nominatim/
+export async function getTags(places, signal) {
+  const params = new URLSearchParams({ osm_ids: places.map((p) => p.id).join(), format: 'jsonv2', extratags: 1, addressdetails: 0 });
+  const found = await getJson(`${NOMINATIM}/lookup?${params}`, signal);
+  return Object.fromEntries(found.map((p) => [`${p.osm_type[0].toUpperCase()}${p.osm_id}`, p.extratags ?? {}]));
 }
 
 const coordinates = (points) => points.map(({ lng, lat }) => `${lng.toFixed(5)},${lat.toFixed(5)}`).join(';');

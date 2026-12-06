@@ -41,7 +41,7 @@ export default function PlaceMap({ origin, places, selectedId, route, onSelect }
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         maxZoom={19}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Search: <a href="https://photon.komoot.io">Photon</a> | Routes: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS OSRM</a>'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Search: <a href="https://photon.komoot.io">Photon</a>, <a href="https://nominatim.org">Nominatim</a> | Routes: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS OSRM</a>'
       />
       <ZoomControl position="bottomright" />
       <FitView origin={origin} places={places} route={route} />

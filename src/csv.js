@@ -1,10 +1,13 @@
 const columns = [
   ['No.', (p) => p.number],
   ['Name', (p) => p.name],
-  ['Type', (p) => p.type],
+  ['Genre', (p) => p.genres.join(', ')],
   ['Address', (p) => p.address],
   ['Distance (km)', (p) => (p.distance == null ? '' : (p.distance / 1000).toFixed(2))],
-  ['Duration (min)', (p) => (p.duration == null ? '' : Math.round(p.duration / 60))],
+  ['Duration (min)', (p) => (p.duration == null ? '' : Math.max(1, Math.round(p.duration / 60)))],
+  ['Opening hours', (p) => p.hours.join('; ')],
+  ['Good to know', (p) => p.features.join(', ')],
+  ['Website', (p) => p.website],
   ['Latitude', (p) => p.lat],
   ['Longitude', (p) => p.lng],
 ];

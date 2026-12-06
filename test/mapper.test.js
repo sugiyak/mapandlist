@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tagsFor } from '../src/categories.js';
 import { toCsv } from '../src/csv.js';
+import { countGenres, reviewsUrl, sortPlaces, toDetails } from '../src/details.js';
 import { boxAround, distanceBetween, formatDistance, formatDuration, toPlaces } from '../src/places.js';
 
 const origin = { lat: 47.6, lng: -122.33 };
@@ -49,9 +50,46 @@ test('distance and time are readable, also when there is no route', () => {
 
 test('CSV quotes commas and quotes, and disarms formulas', () => {
   const [, row1, row2] = toCsv([
-    { number: 1, name: 'Joe "JJ", Bar', type: 'bar', address: '1 A St, Seattle', distance: 1234, duration: 600, lat: 47.6, lng: -122.33 },
-    { number: 2, name: '=HYPERLINK("x")', type: 'cafe', address: '', distance: null, duration: null, lat: 1, lng: 2 },
+    { number: 1, name: 'Joe "JJ", Bar', genres: ['Pizza', 'Bar'], hours: ['Mon–Fri 10:00–16:00', 'Sun closed'], features: ['Vegan'], website: 'https://joe.example/', address: '1 A St, Seattle', distance: 1234, duration: 600, lat: 47.6, lng: -122.33 },
+    { number: 2, name: '=HYPERLINK("x")', genres: ['Cafe'], hours: [], features: [], website: null, address: '', distance: null, duration: null, lat: 1, lng: 2 },
   ]).split('\r\n');
-  assert.equal(row1, '1,"Joe ""JJ"", Bar",bar,"1 A St, Seattle",1.23,10,47.6,-122.33');
-  assert.equal(row2, `2,"'=HYPERLINK(""x"")",cafe,,,,1,2`);
+  assert.equal(row1, '1,"Joe ""JJ"", Bar","Pizza, Bar","1 A St, Seattle",1.23,10,Mon–Fri 10:00–16:00; Sun closed,Vegan,https://joe.example/,47.6,-122.33');
+  assert.equal(row2, `2,"'=HYPERLINK(""x"")",Cafe,,,,,,,1,2`);
+});
+
+test('OpenStreetMap tags become readable details', () => {
+  const details = toDetails({
+    cuisine: 'pizza;ice_cream;pizza',
+    opening_hours: 'Mo-Th,Su 11:00-14:30,17:00-22:00; Fr off',
+    'diet:vegan': 'yes', 'diet:halal': 'no', outdoor_seating: 'yes', fee: 'no',
+    website: 'www.example.com/menu',
+  }, 'restaurant');
+  assert.deepEqual(details, {
+    genres: ['Pizza', 'Ice cream'],
+    hours: ['Mon–Thu, Sun 11:00–14:30, 17:00–22:00', 'Fri closed'],
+    features: ['Vegan', 'Outdoor seating', 'Free entry'],
+    website: 'https://www.example.com/menu',
+  });
+  assert.deepEqual(toDetails({ opening_hours: 'Mo 11:30-14:30,17:30-26:00, Tu-Fr 11:30-24:00' }, 'restaurant').hours,
+    ['Mon 11:30–14:30, 17:30–02:00', 'Tue–Fri 11:30–24:00']);
+  assert.deepEqual(toDetails({ opening_hours: '24/7' }, 'fast food').hours, ['Open 24 hours']);
+  assert.deepEqual(toDetails({}, 'fast food'), { genres: ['Fast food'], hours: [], features: [], website: null });
+});
+
+test('only real web addresses become links', () => {
+  for (const website of ['javascript:alert(1)', 'data:text/html,x', 'none', '']) {
+    assert.equal(toDetails({ website }, 'cafe').website, null);
+  }
+  assert.equal(new URL(reviewsUrl({ name: 'A&B', address: '1 Pine St' })).searchParams.get('query'), 'A&B, 1 Pine St');
+});
+
+test('genres are counted and places sorted', () => {
+  const places = [
+    { number: 1, name: 'C', genres: ['Pizza'], duration: null },
+    { number: 2, name: 'A', genres: ['Ramen', 'Pizza'], duration: 300 },
+    { number: 3, name: 'B', genres: ['Ramen', 'Curry'], duration: 100 },
+  ];
+  assert.deepEqual(countGenres(places), [['Pizza', 2], ['Ramen', 2], ['Curry', 1]]);
+  const order = (by) => sortPlaces(places, by).map((p) => p.number);
+  assert.deepEqual([order('nearest'), order('fastest'), order('name')], [[1, 2, 3], [3, 2, 1], [2, 3, 1]]);
 });
